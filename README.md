@@ -6,7 +6,7 @@
 
 ## English
 
-A save file & memory editor for **龙胤立志传 (Long Yin Li Zhi Zhuan)**, built with WPF (.NET 8).
+A save file editor for **龙胤立志传 (Long Yin Li Zhi Zhuan)**, built with WPF (.NET 8).
 
 ### Features
 
@@ -22,14 +22,6 @@ A save file & memory editor for **龙胤立志传 (Long Yin Li Zhi Zhuan)**, bui
   - NPC Favor +10 / NPC Favor → Max
 - **Raw JSON editor** for advanced manual editing
 - **Automatic backups** (.bak) before saving
-
-#### Memory Editor
-- Attach to running game process
-- Scan for Int32 / Float values in memory
-- Refine scan results with subsequent scans
-- Manual hex address entry
-- Value locking (freeze values in real-time)
-- Write values directly to game memory
 
 #### Language Support
 - English / Chinese toggle button in the title bar
@@ -58,9 +50,9 @@ dotnet build
 
 ```
 LongYinEditor/
-├── Models/           # Data models (EditableValue, MemoryEntry, SaveSlotInfo)
-├── Services/         # Core logic (SaveFileService, MemoryEditorService, GameLocatorService, LanguageService)
-├── Views/            # WPF views (SaveEditorView, MemoryEditorView)
+├── Models/           # Data models (EditableValue, SaveSlotInfo)
+├── Services/         # Core logic (SaveFileService, GameLocatorService, LanguageService)
+├── Views/            # WPF views (SaveEditorView)
 ├── ViewModels/       # MVVM base classes
 ├── Converters/       # WPF value converters
 ├── MainWindow.xaml   # Main application window
@@ -71,7 +63,7 @@ LongYinEditor/
 
 ## 中文
 
-**龙胤立志传** 存档与内存编辑器，基于 WPF (.NET 8) 开发。
+**龙胤立志传** 存档编辑器，基于 WPF (.NET 8) 开发。
 
 ### 功能特性
 
@@ -87,14 +79,6 @@ LongYinEditor/
   - NPC好感 +10 / NPC好感 → 满
 - **原始 JSON 编辑器** 用于高级手动编辑
 - **自动备份**（.bak），保存前自动创建
-
-#### 内存编辑器
-- 连接运行中的游戏进程
-- 扫描内存中的 Int32 / Float 数值
-- 多次扫描逐步精确定位
-- 手动输入十六进制地址
-- 数值锁定（实时冻结数值）
-- 直接写入游戏内存
 
 #### 语言支持
 - 标题栏中英文切换按钮
@@ -123,9 +107,9 @@ dotnet build
 
 ```
 LongYinEditor/
-├── Models/           # 数据模型（EditableValue, MemoryEntry, SaveSlotInfo）
-├── Services/         # 核心逻辑（SaveFileService, MemoryEditorService, GameLocatorService, LanguageService）
-├── Views/            # WPF 视图（SaveEditorView, MemoryEditorView）
+├── Models/           # 数据模型（EditableValue, SaveSlotInfo）
+├── Services/         # 核心逻辑（SaveFileService, GameLocatorService, LanguageService）
+├── Views/            # WPF 视图（SaveEditorView）
 ├── ViewModels/       # MVVM 基类
 ├── Converters/       # WPF 值转换器
 ├── MainWindow.xaml   # 主窗口

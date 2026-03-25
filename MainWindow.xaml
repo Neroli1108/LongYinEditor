@@ -72,9 +72,6 @@
             <TabItem x:Name="TabSave" Header="Save File Editor">
                 <views:SaveEditorView x:Name="SaveEditorView"/>
             </TabItem>
-            <TabItem x:Name="TabMemory" Header="Memory Editor">
-                <views:MemoryEditorView x:Name="MemoryEditorView"/>
-            </TabItem>
         </TabControl>
 
         <!-- Status Bar -->

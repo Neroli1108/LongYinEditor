@@ -26,7 +26,6 @@ public partial class MainWindow : Window
         StatusText.Text = LanguageService.Get("main.status_ready");
         BackupWarning.Text = LanguageService.Get("main.backup_warning");
         TabSave.Header = LanguageService.Get("main.tab_save");
-        TabMemory.Header = LanguageService.Get("main.tab_memory");
     }
 
     public void SetStatus(string message)

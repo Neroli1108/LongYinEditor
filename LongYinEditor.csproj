@@ -6,7 +6,6 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>LongYinEditor</AssemblyName>
     <RootNamespace>LongYinEditor</RootNamespace>
     <Description>龙胤立志传 Game Editor - Save File &amp; Memory Editor</Description>

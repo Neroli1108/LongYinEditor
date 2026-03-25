@@ -26,7 +26,6 @@ public static class LanguageService
         ["main.title_prefix"] = "Long Yin Li Zhi Zhuan",
         ["main.title_suffix"] = "Game Editor",
         ["main.tab_save"] = "Save File Editor",
-        ["main.tab_memory"] = "Memory Editor",
         ["main.status_ready"] = "Ready",
         ["main.backup_warning"] = "Always backup your saves!",
         ["main.lang_button"] = "中文",
@@ -83,32 +82,6 @@ public static class LanguageService
         ["cat.world"] = "World",
         ["cat.charinfo"] = "CharInfo",
 
-        // MemoryEditorView
-        ["mem.not_attached"] = "Not attached",
-        ["mem.attach"] = "Attach to Game",
-        ["mem.detach"] = "Detach",
-        ["mem.values_title"] = "Memory Values (Manual Address Entry)",
-        ["mem.col_name"] = "Name",
-        ["mem.col_category"] = "Category",
-        ["mem.col_address"] = "Address",
-        ["mem.col_current"] = "Current",
-        ["mem.col_new"] = "New Value",
-        ["mem.col_lock"] = "Lock",
-        ["mem.scanner_title"] = "Value Scanner",
-        ["mem.scanner_desc"] = "Use this to find memory addresses for game values.",
-        ["mem.type"] = "Type:",
-        ["mem.value"] = "Value:",
-        ["mem.label"] = "Label:",
-        ["mem.first_scan"] = "First Scan",
-        ["mem.next_scan"] = "Next Scan",
-        ["mem.reset"] = "Reset",
-        ["mem.no_results"] = "No scan results",
-        ["mem.add_selected"] = "Add Selected to Table",
-        ["mem.manual"] = "Manual:",
-        ["mem.name"] = "Name:",
-        ["mem.add"] = "Add",
-        ["mem.write_all"] = "Write All New Values",
-
         // Status messages
         ["status.searching"] = "Searching for game installation...",
         ["status.found_game"] = "Found game at: {0}",
@@ -137,18 +110,6 @@ public static class LanguageService
         ["status.favor_max"] = "Set favor to 100 for {0} NPC(s).",
         ["status.talent"] = "Talent: {0} → {1}",
 
-        // Memory status
-        ["status.attached"] = "Attached to game process.",
-        ["status.attach_failed"] = "Failed to attach.",
-        ["status.detached"] = "Detached from game process.",
-        ["status.scanning"] = "Scanning... This may take a moment.",
-        ["status.first_scan_done"] = "First scan complete: {0} result(s).",
-        ["status.next_scan_done"] = "Next scan: {0} result(s) remaining.",
-        ["status.scan_reset"] = "Scan reset.",
-        ["status.addr_found"] = "{0} address(es) found",
-        ["status.added_addr"] = "Added '{0}' at 0x{1} to table.",
-        ["status.written"] = "Written {0} value(s) to memory.",
-
         // Dialogs
         ["dlg.auto_detect_title"] = "Auto Detect Failed",
         ["dlg.auto_detect_msg"] = "Could not auto-detect game save files.\n\nPaths checked:\n{0}\n\nPlease use Browse to select the game folder or Save folder directly.",
@@ -158,9 +119,6 @@ public static class LanguageService
         ["dlg.load_failed_msg"] = "Failed to load save slot.\n\nFiles found: {0}\n\nThe save files might not be in JSON format, or the 'Hero' file is missing.",
         ["dlg.json_error_title"] = "JSON Error",
         ["dlg.json_error_msg"] = "Raw JSON syntax error:\n{0}\n\nFix the JSON or click Reload to discard raw edits.",
-        ["dlg.not_attached_title"] = "Not Attached",
-        ["dlg.not_attached_msg"] = "Please attach to the game first.",
-        ["dlg.invalid_addr"] = "Invalid hex address.",
     };
 
     private static readonly Dictionary<string, string> Cn = new()
@@ -170,7 +128,6 @@ public static class LanguageService
         ["main.title_prefix"] = "龙胤立志传",
         ["main.title_suffix"] = "游戏编辑器",
         ["main.tab_save"] = "存档编辑器",
-        ["main.tab_memory"] = "内存编辑器",
         ["main.status_ready"] = "就绪",
         ["main.backup_warning"] = "请务必备份存档！",
         ["main.lang_button"] = "EN",
@@ -227,32 +184,6 @@ public static class LanguageService
         ["cat.world"] = "世界",
         ["cat.charinfo"] = "角色信息",
 
-        // MemoryEditorView
-        ["mem.not_attached"] = "未连接",
-        ["mem.attach"] = "连接游戏",
-        ["mem.detach"] = "断开",
-        ["mem.values_title"] = "内存数值（手动地址输入）",
-        ["mem.col_name"] = "名称",
-        ["mem.col_category"] = "分类",
-        ["mem.col_address"] = "地址",
-        ["mem.col_current"] = "当前值",
-        ["mem.col_new"] = "新值",
-        ["mem.col_lock"] = "锁定",
-        ["mem.scanner_title"] = "数值扫描器",
-        ["mem.scanner_desc"] = "用于查找游戏数值的内存地址。",
-        ["mem.type"] = "类型：",
-        ["mem.value"] = "数值：",
-        ["mem.label"] = "标签：",
-        ["mem.first_scan"] = "首次扫描",
-        ["mem.next_scan"] = "再次扫描",
-        ["mem.reset"] = "重置",
-        ["mem.no_results"] = "无扫描结果",
-        ["mem.add_selected"] = "添加到列表",
-        ["mem.manual"] = "手动：",
-        ["mem.name"] = "名称：",
-        ["mem.add"] = "添加",
-        ["mem.write_all"] = "写入所有新值",
-
         // Status messages
         ["status.searching"] = "正在搜索游戏安装路径...",
         ["status.found_game"] = "找到游戏：{0}",
@@ -281,18 +212,6 @@ public static class LanguageService
         ["status.favor_max"] = "已将 {0} 个NPC好感设为 100。",
         ["status.talent"] = "天赋点：{0} → {1}",
 
-        // Memory status
-        ["status.attached"] = "已连接游戏进程。",
-        ["status.attach_failed"] = "连接失败。",
-        ["status.detached"] = "已断开游戏进程。",
-        ["status.scanning"] = "正在扫描...请稍候。",
-        ["status.first_scan_done"] = "首次扫描完成：{0} 个结果。",
-        ["status.next_scan_done"] = "再次扫描：剩余 {0} 个结果。",
-        ["status.scan_reset"] = "扫描已重置。",
-        ["status.addr_found"] = "找到 {0} 个地址",
-        ["status.added_addr"] = "已添加 '{0}'（地址 0x{1}）到列表。",
-        ["status.written"] = "已写入 {0} 个数值到内存。",
-
         // Dialogs
         ["dlg.auto_detect_title"] = "自动检测失败",
         ["dlg.auto_detect_msg"] = "无法自动检测游戏存档。\n\n已检查的路径：\n{0}\n\n请使用浏览按钮手动选择游戏目录或存档目录。",
@@ -302,8 +221,5 @@ public static class LanguageService
         ["dlg.load_failed_msg"] = "加载存档失败。\n\n找到的文件：{0}\n\n存档文件可能不是 JSON 格式，或缺少 Hero 文件。",
         ["dlg.json_error_title"] = "JSON 错误",
         ["dlg.json_error_msg"] = "原始 JSON 语法错误：\n{0}\n\n请修复 JSON 或点击重新加载放弃修改。",
-        ["dlg.not_attached_title"] = "未连接",
-        ["dlg.not_attached_msg"] = "请先连接游戏进程。",
-        ["dlg.invalid_addr"] = "无效的十六进制地址。",
     };
 }
