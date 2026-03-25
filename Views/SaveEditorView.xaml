@@ -1,0 +1,250 @@
+<UserControl x:Class="LongYinEditor.Views.SaveEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:LongYinEditor.Converters"
+             Background="{StaticResource PrimaryBrush}">
+    <UserControl.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Game Path Selection -->
+        <Border Grid.Row="0" Background="{StaticResource SecondaryBrush}"
+                CornerRadius="6" Padding="12" Margin="0,0,0,8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.ColumnSpan="4" x:Name="GameLocationHeader"
+                           Text="Game Save Location" Style="{StaticResource HeaderText}"/>
+
+                <TextBlock Grid.Row="1" Grid.Column="0" x:Name="PathLabel" Text="Path:"
+                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBox Grid.Row="1" Grid.Column="1" x:Name="GamePathBox"
+                         Style="{StaticResource EditorTextBox}" IsReadOnly="True"/>
+                <Button Grid.Row="1" Grid.Column="2" x:Name="BrowseButton" Content="Browse"
+                        Style="{StaticResource SecondaryButton}"
+                        Click="BrowseGamePath_Click" Margin="8,0,0,0"/>
+                <Button Grid.Row="1" Grid.Column="3" x:Name="AutoDetectButton" Content="Auto Detect"
+                        Style="{StaticResource ActionButton}"
+                        Click="AutoDetect_Click" Margin="8,0,0,0"/>
+            </Grid>
+        </Border>
+
+        <!-- Save Slot Selection -->
+        <Border Grid.Row="1" Background="{StaticResource SecondaryBrush}"
+                CornerRadius="6" Padding="12" Margin="0,0,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock x:Name="SaveSlotLabel" Text="Save Slot:"
+                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox Grid.Column="1" x:Name="SaveSlotCombo"
+                          Style="{StaticResource DarkComboBox}"
+                          SelectionChanged="SaveSlotCombo_SelectionChanged"/>
+                <Button Grid.Column="2" x:Name="LoadButton" Content="Load"
+                        Style="{StaticResource ActionButton}"
+                        Click="LoadSaveSlot_Click" Margin="8,0,0,0"/>
+            </Grid>
+        </Border>
+
+        <!-- Quick Actions -->
+        <Border Grid.Row="2" Background="{StaticResource SecondaryBrush}"
+                CornerRadius="6" Padding="12" Margin="0,0,0,8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock x:Name="QuickActionsHeader" Text="Quick Actions"
+                           Style="{StaticResource HeaderText}"/>
+                <WrapPanel Grid.Row="1">
+                    <Button x:Name="BtnMaxAttri" Content="Max Attri → 120"
+                            Style="{StaticResource SecondaryButton}"
+                            Click="MaxAttri120_Click" Margin="0,0,6,4"/>
+                    <Button x:Name="BtnAttriPlus" Content="Attributes +20"
+                            Style="{StaticResource SecondaryButton}"
+                            Click="AttriPlus20_Click" Margin="0,0,6,4"/>
+                    <Button x:Name="BtnCombatCap" Content="Combat Cap → 120"
+                            Style="{StaticResource SecondaryButton}"
+                            Click="MaxCombatCap120_Click" Margin="0,0,6,4"/>
+                    <Button x:Name="BtnLifeCap" Content="Life Cap → 120"
+                            Style="{StaticResource SecondaryButton}"
+                            Click="MaxLifeCap120_Click" Margin="0,0,6,4"/>
+                    <Button x:Name="BtnCombatPlus" Content="Combat Skills +20"
+                            Style="{StaticResource SecondaryButton}"
+                            Click="CombatSkillsPlus20_Click" Margin="0,0,6,4"/>
+                    <Button x:Name="BtnLifePlus" Content="Life Skills +20"
+                            Style="{StaticResource SecondaryButton}"
+                            Click="LifeSkillsPlus20_Click" Margin="0,0,6,4"/>
+                    <Button x:Name="BtnTalentPlus" Content="Talent +10"
+                            Style="{StaticResource SecondaryButton}"
+                            Click="TalentPlus10_Click" Margin="0,0,6,4"/>
+                    <Button x:Name="BtnExp10x" Content="EXP ×10"
+                            Style="{StaticResource SecondaryButton}"
+                            Click="AllExp10x_Click" Margin="0,0,6,4"/>
+                    <Button x:Name="BtnMoneyPlus" Content="Money +10000"
+                            Style="{StaticResource SecondaryButton}"
+                            Click="MoneyPlus10k_Click" Margin="0,0,6,4"/>
+                    <Button x:Name="BtnFavorPlus" Content="NPC Favor +10"
+                            Style="{StaticResource SecondaryButton}"
+                            Click="NpcFavorPlus10_Click" Margin="0,0,6,4"/>
+                    <Button x:Name="BtnFavorMax" Content="NPC Favor → Max"
+                            Style="{StaticResource SecondaryButton}"
+                            Click="NpcFavorMax_Click" Margin="0,0,6,4"/>
+                </WrapPanel>
+            </Grid>
+        </Border>
+
+        <!-- Editor Area - Two columns: structured editor + raw JSON -->
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="5"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Structured Value Editor -->
+            <Border Grid.Column="0" Background="{StaticResource SecondaryBrush}"
+                    CornerRadius="6" Padding="12" Margin="0,0,4,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock x:Name="EditableValuesHeader" Text="Editable Values"
+                               Style="{StaticResource HeaderText}"/>
+
+                    <!-- Filter -->
+                    <Grid Grid.Row="1" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="FilterLabel" Text="Filter:"
+                                   VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBox Grid.Column="1" x:Name="FilterBox"
+                                 Style="{StaticResource EditorTextBox}"
+                                 TextChanged="FilterBox_TextChanged"/>
+                        <TextBlock Grid.Column="2" x:Name="CategoryLabel" Text="Category:"
+                                   VerticalAlignment="Center" Margin="8,0,6,0"/>
+                        <ComboBox Grid.Column="3" x:Name="CategoryFilter"
+                                  Width="140" Style="{StaticResource DarkComboBox}"
+                                  SelectionChanged="CategoryFilter_SelectionChanged"/>
+                    </Grid>
+
+                    <!-- Values DataGrid -->
+                    <DataGrid Grid.Row="2" x:Name="ValuesGrid"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              Background="#1a1a2e"
+                              RowBackground="#1e1e3a"
+                              AlternatingRowBackground="#222244"
+                              Foreground="{StaticResource TextBrush}"
+                              GridLinesVisibility="Horizontal"
+                              HorizontalGridLinesBrush="#333"
+                              BorderThickness="0"
+                              HeadersVisibility="Column"
+                              SelectionMode="Single"
+                              CellEditEnding="ValuesGrid_CellEditEnding">
+                        <DataGrid.ColumnHeaderStyle>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="Padding" Value="8,6"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Style>
+                        </DataGrid.ColumnHeaderStyle>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn x:Name="ColCategory" Header="Category"
+                                                Binding="{Binding Category}" Width="80" IsReadOnly="True"/>
+                            <DataGridTextColumn x:Name="ColField" Header="Field"
+                                                Binding="{Binding DisplayName}" Width="160" IsReadOnly="True"/>
+                            <DataGridTextColumn x:Name="ColValue" Header="Value"
+                                                Binding="{Binding Value}" Width="*"/>
+                            <DataGridTextColumn x:Name="ColPath" Header="Path"
+                                                Binding="{Binding JsonPath}" Width="200" IsReadOnly="True"
+                                                Foreground="{StaticResource SubTextBrush}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+
+            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch"
+                          Background="Transparent"/>
+
+            <!-- Raw JSON Editor -->
+            <Border Grid.Column="2" Background="{StaticResource SecondaryBrush}"
+                    CornerRadius="6" Padding="12" Margin="4,0,0,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock x:Name="RawJsonHeader" Text="Raw JSON Editor"
+                               Style="{StaticResource HeaderText}"/>
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock x:Name="FileLabel" Text="File:"
+                                   VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <ComboBox x:Name="JsonFileCombo" Width="150"
+                                  Style="{StaticResource DarkComboBox}"
+                                  SelectionChanged="JsonFileCombo_SelectionChanged"/>
+                    </StackPanel>
+
+                    <TextBox Grid.Row="2" x:Name="RawJsonEditor"
+                             Style="{StaticResource EditorTextBox}"
+                             AcceptsReturn="True"
+                             AcceptsTab="True"
+                             VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Auto"
+                             TextWrapping="NoWrap"
+                             FontFamily="Consolas"
+                             FontSize="12"
+                             TextChanged="RawJsonEditor_TextChanged"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Bottom Actions -->
+        <Border Grid.Row="4" Margin="0,8,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <TextBlock x:Name="SaveStatusText" VerticalAlignment="Center"
+                           Margin="0,0,12,0" Foreground="{StaticResource SubTextBrush}"/>
+                <Button x:Name="ReloadButton" Content="Reload"
+                        Style="{StaticResource SecondaryButton}"
+                        Click="Reload_Click" Margin="0,0,8,0"/>
+                <Button x:Name="SaveChangesButton" Content="Save Changes"
+                        Style="{StaticResource ActionButton}"
+                        Click="SaveChanges_Click"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

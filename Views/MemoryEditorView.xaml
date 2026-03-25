@@ -1,0 +1,246 @@
+<UserControl x:Class="LongYinEditor.Views.MemoryEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:LongYinEditor.Converters"
+             Background="{StaticResource PrimaryBrush}">
+    <UserControl.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Process Attach Section -->
+        <Border Grid.Row="0" Background="{StaticResource SecondaryBrush}"
+                CornerRadius="6" Padding="12" Margin="0,0,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Ellipse x:Name="StatusDot" Width="12" Height="12"
+                         Fill="#e74c3c" Margin="0,0,10,0"/>
+                <TextBlock Grid.Column="1" x:Name="ProcessStatusText"
+                           Text="Not attached" VerticalAlignment="Center"/>
+                <Button Grid.Column="2" x:Name="AttachButton"
+                        Content="Attach to Game"
+                        Style="{StaticResource ActionButton}"
+                        Click="Attach_Click"/>
+                <Button Grid.Column="3" x:Name="DetachButton"
+                        Content="Detach"
+                        Style="{StaticResource SecondaryButton}"
+                        Click="Detach_Click" Margin="8,0,0,0"
+                        IsEnabled="False"/>
+            </Grid>
+        </Border>
+
+        <!-- Main Content: Memory Values + Scanner -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="5"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Memory Values List -->
+            <Border Grid.Column="0" Background="{StaticResource SecondaryBrush}"
+                    CornerRadius="6" Padding="12" Margin="0,0,4,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock x:Name="MemValuesHeader" Text="Memory Values (Manual Address Entry)"
+                               Style="{StaticResource HeaderText}"/>
+
+                    <DataGrid Grid.Row="1" x:Name="MemoryGrid"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              Background="#1a1a2e"
+                              RowBackground="#1e1e3a"
+                              AlternatingRowBackground="#222244"
+                              Foreground="{StaticResource TextBrush}"
+                              GridLinesVisibility="Horizontal"
+                              HorizontalGridLinesBrush="#333"
+                              BorderThickness="0"
+                              HeadersVisibility="Column"
+                              SelectionMode="Single">
+                        <DataGrid.ColumnHeaderStyle>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="Padding" Value="8,6"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Style>
+                        </DataGrid.ColumnHeaderStyle>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn x:Name="MemColName" Header="Name"
+                                                Binding="{Binding DisplayName}" Width="140" IsReadOnly="True"/>
+                            <DataGridTextColumn x:Name="MemColCategory" Header="Category"
+                                                Binding="{Binding Category}" Width="90" IsReadOnly="True"/>
+                            <DataGridTextColumn x:Name="MemColAddress" Header="Address"
+                                                Binding="{Binding Address, StringFormat=X}" Width="120" IsReadOnly="True"
+                                                Foreground="{StaticResource SubTextBrush}"/>
+                            <DataGridTextColumn x:Name="MemColCurrent" Header="Current"
+                                                Binding="{Binding CurrentValue}" Width="100" IsReadOnly="True"/>
+                            <DataGridTextColumn x:Name="MemColNew" Header="New Value"
+                                                Binding="{Binding NewValue}" Width="100"/>
+                            <DataGridCheckBoxColumn x:Name="MemColLock" Header="Lock"
+                                                    Binding="{Binding IsLocked}" Width="50"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+
+            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch"
+                          Background="Transparent"/>
+
+            <!-- Value Scanner -->
+            <Border Grid.Column="2" Background="{StaticResource SecondaryBrush}"
+                    CornerRadius="6" Padding="12" Margin="4,0,0,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock x:Name="ScannerHeader" Text="Value Scanner"
+                               Style="{StaticResource HeaderText}"/>
+
+                    <TextBlock Grid.Row="1" x:Name="ScannerDesc"
+                               Text="Use this to find memory addresses for game values."
+                               Foreground="{StaticResource SubTextBrush}" TextWrapping="Wrap"
+                               Margin="0,0,0,12" FontSize="11"/>
+
+                    <!-- Scan Type -->
+                    <Grid Grid.Row="2" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="ScanTypeLabel" Text="Type:"
+                                   VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox Grid.Column="1" x:Name="ScanTypeCombo"
+                                  Style="{StaticResource DarkComboBox}" SelectedIndex="0">
+                            <ComboBoxItem Content="Int32 (Exact)"/>
+                            <ComboBoxItem Content="Float"/>
+                        </ComboBox>
+                    </Grid>
+
+                    <!-- Value to scan -->
+                    <Grid Grid.Row="3" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="ScanValueLabel" Text="Value:"
+                                   VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox Grid.Column="1" x:Name="ScanValueBox"
+                                 Style="{StaticResource EditorTextBox}"/>
+                    </Grid>
+
+                    <!-- Label (optional) -->
+                    <Grid Grid.Row="4" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="ScanLabelLabel" Text="Label:"
+                                   VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox Grid.Column="1" x:Name="ScanLabelBox"
+                                 Style="{StaticResource EditorTextBox}"/>
+                    </Grid>
+
+                    <!-- Scan Buttons -->
+                    <StackPanel Grid.Row="5" Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button x:Name="FirstScanButton" Content="First Scan"
+                                Style="{StaticResource ActionButton}"
+                                Click="FirstScan_Click" Margin="0,0,8,0"/>
+                        <Button x:Name="NextScanButton" Content="Next Scan"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="NextScan_Click" Margin="0,0,8,0"
+                                IsEnabled="False"/>
+                        <Button x:Name="ResetScanButton" Content="Reset"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="ResetScan_Click"/>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="6" x:Name="ScanResultCount"
+                               Text="No scan results" Margin="0,0,0,4"
+                               Foreground="{StaticResource SubTextBrush}" FontSize="11"/>
+
+                    <!-- Scan Results -->
+                    <ListBox Grid.Row="7" x:Name="ScanResultsList"
+                             Background="#1a1a2e" Foreground="{StaticResource TextBrush}"
+                             BorderThickness="0" FontFamily="Consolas" FontSize="11"/>
+
+                    <!-- Add to table -->
+                    <Button Grid.Row="8" x:Name="AddSelectedButton"
+                            Content="Add Selected to Table"
+                            Style="{StaticResource ActionButton}"
+                            Click="AddToTable_Click" Margin="0,8,0,0"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Manual Address Entry -->
+        <Border Grid.Row="2" Background="{StaticResource SecondaryBrush}"
+                CornerRadius="6" Padding="12" Margin="0,8,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="ManualLabel" Text="Manual:"
+                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBox Grid.Column="1" x:Name="ManualAddressBox"
+                         Style="{StaticResource EditorTextBox}"
+                         ToolTip="Enter hex address (e.g., 1A2B3C4D)"/>
+                <TextBlock Grid.Column="2" x:Name="ManualNameLabel" Text="Name:"
+                           VerticalAlignment="Center" Margin="8,0,8,0"/>
+                <TextBox Grid.Column="3" x:Name="ManualNameBox"
+                         Style="{StaticResource EditorTextBox}" Width="120"/>
+                <ComboBox Grid.Column="4" x:Name="ManualTypeCombo"
+                          Style="{StaticResource DarkComboBox}" SelectedIndex="0" Margin="8,0,0,0" Width="80">
+                    <ComboBoxItem Content="Int32"/>
+                    <ComboBoxItem Content="Float"/>
+                    <ComboBoxItem Content="Int64"/>
+                    <ComboBoxItem Content="Double"/>
+                </ComboBox>
+                <Button Grid.Column="5" x:Name="ManualAddButton" Content="Add"
+                        Style="{StaticResource ActionButton}"
+                        Click="AddManualAddress_Click" Margin="8,0,0,0"/>
+            </Grid>
+        </Border>
+
+        <!-- Bottom Actions -->
+        <Border Grid.Row="3" Margin="0,8,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="WriteAllButton" Content="Write All New Values"
+                        Style="{StaticResource ActionButton}"
+                        Click="WriteAllValues_Click"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
