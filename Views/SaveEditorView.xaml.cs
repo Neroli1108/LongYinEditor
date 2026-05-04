@@ -16,6 +16,7 @@ public partial class SaveEditorView : UserControl
     private ObservableCollection<EditableValue> _allValues = new();
     private ObservableCollection<EditableValue> _filteredValues = new();
     private bool _rawJsonEditedByUser;
+    private bool _showAllFields;
 
     // Category filter keys in order — used to map index to internal category name
     private static readonly string[] CategoryKeys =
@@ -73,8 +74,33 @@ public partial class SaveEditorView : UserControl
         BtnTalentPlus.Content = L("btn.talent_plus");
         BtnExp10x.Content = L("btn.exp_10x");
         BtnMoneyPlus.Content = L("btn.money_plus");
+        BtnMoneyPlus100k.Content = L("btn.money_plus_100k");
+        BtnMaxWeightPlus.Content = L("btn.weight_plus");
         BtnFavorPlus.Content = L("btn.favor_plus");
         BtnFavorMax.Content = L("btn.favor_max");
+        BtnBookExp5x.Content = L("btn.book_exp_5x");
+        BtnPracticeExpPlus.Content = L("btn.practice_exp_plus");
+        BtnFightExpPlus.Content = L("btn.fight_exp_plus");
+        BtnKungfuExpPlus.Content = L("btn.kungfu_exp_plus");
+        BtnTalentSlotPlus.Content = L("btn.talent_slot_plus");
+        BtnTalentRemove.Content = L("btn.talent_remove");
+        BtnTalentReset.Content = L("btn.talent_reset");
+        BtnUnlockAchievements.Content = L("btn.unlock_achievements");
+        BtnHealFull.Content = L("btn.heal_full");
+        BtnMaxPotentials.Content = L("btn.max_potentials");
+        BtnMaxKungfuLv.Content = L("btn.max_kungfu_lv");
+        BtnSectResMax.Content = L("btn.sect_res_max");
+        BtnFamePlus.Content = L("btn.fame_plus");
+
+        // Expander headers
+        GroupStats.Header = L("group.stats");
+        GroupExp.Header = L("group.exp");
+        GroupWealth.Header = L("group.wealth");
+        GroupTalents.Header = L("group.talents");
+        GroupSocial.Header = L("group.social");
+
+        // Show All Fields checkbox
+        ShowAllFieldsCheck.Content = L("save.show_all_fields");
 
         // DataGrid column headers
         ColCategory.Header = L("save.col_category");
@@ -82,17 +108,57 @@ public partial class SaveEditorView : UserControl
         ColValue.Header = L("save.col_value");
         ColPath.Header = L("save.col_path");
 
-        // Category filter combo — rebuild items, preserve selection
-        var selectedIdx = CategoryFilter.SelectedIndex;
+        RebuildCategoryFilter();
+    }
+
+    /// <summary>
+    /// Rebuild the category filter dropdown.
+    /// Curated mode: localized fixed categories. All-fields mode: distinct categories
+    /// observed in _allValues (the JSON's actual top-level keys). Selection preserved
+    /// by tag if possible, otherwise resets to "All".
+    /// </summary>
+    private void RebuildCategoryFilter()
+    {
+        if (CategoryFilter == null) return;
+        var L = (string key) => LanguageService.Get(key);
+        var prevTag = (CategoryFilter.SelectedItem as ComboBoxItem)?.Tag?.ToString();
+
         CategoryFilter.Items.Clear();
-        for (int i = 0; i < CategoryKeys.Length; i++)
+
+        if (_showAllFields)
         {
-            var item = new ComboBoxItem { Content = L(CategoryKeys[i]) };
-            // Store the internal category value as Tag for filtering
-            item.Tag = CategoryValues[i];
-            CategoryFilter.Items.Add(item);
+            CategoryFilter.Items.Add(new ComboBoxItem { Content = L("cat.all"), Tag = "All" });
+            foreach (var c in _allValues.Select(v => v.Category).Distinct().OrderBy(x => x))
+                CategoryFilter.Items.Add(new ComboBoxItem { Content = c, Tag = c });
         }
-        CategoryFilter.SelectedIndex = selectedIdx >= 0 ? selectedIdx : 0;
+        else
+        {
+            for (int i = 0; i < CategoryKeys.Length; i++)
+            {
+                var item = new ComboBoxItem { Content = L(CategoryKeys[i]), Tag = CategoryValues[i] };
+                CategoryFilter.Items.Add(item);
+            }
+        }
+
+        if (!string.IsNullOrEmpty(prevTag))
+        {
+            foreach (ComboBoxItem item in CategoryFilter.Items)
+            {
+                if (item.Tag?.ToString() == prevTag)
+                {
+                    CategoryFilter.SelectedItem = item;
+                    return;
+                }
+            }
+        }
+        CategoryFilter.SelectedIndex = 0;
+    }
+
+    private void ShowAllFields_Toggle(object sender, RoutedEventArgs e)
+    {
+        _showAllFields = ShowAllFieldsCheck.IsChecked == true;
+        if (!_saveService.IsLoaded) return;
+        RefreshEditorValues();
     }
 
     private void AutoDetect_Click(object sender, RoutedEventArgs e)
@@ -201,8 +267,11 @@ public partial class SaveEditorView : UserControl
 
         if (loaded)
         {
-            var values = _saveService.BuildEditableValues();
+            var values = _showAllFields
+                ? _saveService.BuildAllEditableValues()
+                : _saveService.BuildEditableValues();
             _allValues = new ObservableCollection<EditableValue>(values);
+            if (_showAllFields) RebuildCategoryFilter();
             ApplyFilter();
 
             JsonFileCombo.Items.Clear();
@@ -380,6 +449,31 @@ public partial class SaveEditorView : UserControl
         }
     }
 
+    private void MoneyPlus100k_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_saveService.IsLoaded) { SetStatus(LanguageService.Get("status.load_first")); return; }
+        var cur = _saveService.GetValue("[0].itemListData.money");
+        if (cur != null && long.TryParse(cur, out var val))
+        {
+            _saveService.SetValue("[0].itemListData.money", (val + 100000).ToString());
+            RefreshEditorValues();
+            SetStatus(string.Format(LanguageService.Get("status.money"), val, val + 100000));
+        }
+    }
+
+    private void MaxWeightPlus_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_saveService.IsLoaded) { SetStatus(LanguageService.Get("status.load_first")); return; }
+        var cur = _saveService.GetValue("[0].itemListData.maxWeight");
+        if (cur != null && double.TryParse(cur, out var val))
+        {
+            var newVal = val + 1000;
+            _saveService.SetValue("[0].itemListData.maxWeight", newVal.ToString());
+            RefreshEditorValues();
+            SetStatus(string.Format(LanguageService.Get("status.weight"), val, newVal));
+        }
+    }
+
     private void NpcFavorPlus10_Click(object sender, RoutedEventArgs e)
     {
         if (!_saveService.IsLoaded) { SetStatus(LanguageService.Get("status.load_first")); return; }
@@ -394,6 +488,173 @@ public partial class SaveEditorView : UserControl
         int changed = _saveService.MaxAllNpcFavor(100);
         RefreshEditorValues();
         SetStatus(string.Format(LanguageService.Get("status.favor_max"), changed));
+    }
+
+    private void BookExp5x_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_saveService.IsLoaded) { SetStatus(LanguageService.Get("status.load_first")); return; }
+        int changed = _saveService.MultiplyBookExp(5);
+        RefreshEditorValues();
+        SetStatus(string.Format(LanguageService.Get("status.book_exp_5x"), changed));
+    }
+
+    private void PracticeExpPlus1k_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_saveService.IsLoaded) { SetStatus(LanguageService.Get("status.load_first")); return; }
+        int changed = _saveService.IncreaseMaxPracticeExp(1000);
+        RefreshEditorValues();
+        SetStatus(string.Format(LanguageService.Get("status.practice_exp_plus"), changed));
+    }
+
+    private void FightExpPlus1k_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_saveService.IsLoaded) { SetStatus(LanguageService.Get("status.load_first")); return; }
+        int changed = _saveService.IncreaseFightExp(1000);
+        RefreshEditorValues();
+        SetStatus(string.Format(LanguageService.Get("status.fight_exp_plus"), changed));
+    }
+
+    private void KungfuExpPlus_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_saveService.IsLoaded) { SetStatus(LanguageService.Get("status.load_first")); return; }
+        int changed = _saveService.IncreaseAllKungfuExp(5000);
+        RefreshEditorValues();
+        SetStatus(string.Format(LanguageService.Get("status.kungfu_exp_plus"), changed));
+    }
+
+    private void HealFull_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_saveService.IsLoaded) { SetStatus(LanguageService.Get("status.load_first")); return; }
+        int written = _saveService.HealFull();
+        RefreshEditorValues();
+        SetStatus(string.Format(LanguageService.Get("status.heal_full"), written));
+    }
+
+    private void MaxPotentials_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_saveService.IsLoaded) { SetStatus(LanguageService.Get("status.load_first")); return; }
+        // SpeData potential codes match the AddSpeData entries in BuildEditableValues:
+        // 33-37, 39-47 (38 is intentionally skipped — it's not a player-facing potential).
+        var codes = new[] { "33", "34", "35", "36", "37", "39", "40", "41", "42", "43", "44", "45", "46", "47" };
+        foreach (var code in codes)
+            _saveService.SetValue($"SpeData:{code}", "999");
+        RefreshEditorValues();
+        SetStatus(string.Format(LanguageService.Get("status.max_potentials"), codes.Length));
+    }
+
+    private void MaxKungfuLevels_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_saveService.IsLoaded) { SetStatus(LanguageService.Get("status.load_first")); return; }
+        int changed = _saveService.SetAllKungfuLevels(10);
+        RefreshEditorValues();
+        SetStatus(string.Format(LanguageService.Get("status.max_kungfu_lv"), changed));
+    }
+
+    private void SectResourcesMax_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_saveService.IsLoaded) { SetStatus(LanguageService.Get("status.load_first")); return; }
+        var (filled, name) = _saveService.MaxSectResources();
+        RefreshEditorValues();
+        if (string.IsNullOrEmpty(name))
+            SetStatus(LanguageService.Get("status.no_sect"));
+        else
+            SetStatus(string.Format(LanguageService.Get("status.sect_resources"), name, filled));
+    }
+
+    private void FamePlus1k_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_saveService.IsLoaded) { SetStatus(LanguageService.Get("status.load_first")); return; }
+        var cur = _saveService.GetValue("[0].fame");
+        if (cur != null && double.TryParse(cur, out var val))
+        {
+            var newVal = val + 1000;
+            _saveService.SetValue("[0].fame", newVal.ToString());
+            RefreshEditorValues();
+            SetStatus(string.Format(LanguageService.Get("status.fame"), val, newVal));
+        }
+    }
+
+    private void TalentSlotPlus_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_saveService.IsLoaded) { SetStatus(LanguageService.Get("status.load_first")); return; }
+        int currentCount = _saveService.GetTalentCount();
+
+        // Ask user for tagID
+        var input = Microsoft.VisualBasic.Interaction.InputBox(
+            string.Format(LanguageService.Get("dlg.talent_slot_msg"), currentCount),
+            LanguageService.Get("dlg.talent_slot_title"),
+            "0");
+
+        if (string.IsNullOrWhiteSpace(input)) return;
+        if (!int.TryParse(input, out var tagId)) return;
+
+        var (oldCount, newCount) = _saveService.AddTalentSlots(1, tagId);
+        RefreshEditorValues();
+        SetStatus(string.Format(LanguageService.Get("status.talent_slot"), oldCount, newCount, tagId));
+    }
+
+    private void TalentRemove_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_saveService.IsLoaded) { SetStatus(LanguageService.Get("status.load_first")); return; }
+        int currentCount = _saveService.GetTalentCount();
+
+        var input = Microsoft.VisualBasic.Interaction.InputBox(
+            string.Format(LanguageService.Get("dlg.talent_remove_msg"), currentCount),
+            LanguageService.Get("dlg.talent_remove_title"),
+            "0");
+
+        if (string.IsNullOrWhiteSpace(input)) return;
+        if (!int.TryParse(input, out var tagId)) return;
+
+        var (removed, newCount, refundedTo) = _saveService.RemoveTalentByTagId(tagId);
+        RefreshEditorValues();
+        SetStatus(removed
+            ? string.Format(LanguageService.Get("status.talent_removed"), tagId, newCount, refundedTo)
+            : string.Format(LanguageService.Get("status.talent_not_found"), tagId));
+    }
+
+    private void TalentReset_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_saveService.IsLoaded) { SetStatus(LanguageService.Get("status.load_first")); return; }
+
+        var confirm = MessageBox.Show(
+            LanguageService.Get("dlg.talent_reset_msg"),
+            LanguageService.Get("dlg.talent_reset_title"),
+            MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (confirm != MessageBoxResult.Yes) return;
+
+        var (removed, refundedTo) = _saveService.ResetChosenTalents();
+        RefreshEditorValues();
+        SetStatus(string.Format(LanguageService.Get("status.talent_reset"), removed, refundedTo));
+    }
+
+    private async void UnlockAchievements_Click(object sender, RoutedEventArgs e)
+    {
+        var confirm = MessageBox.Show(
+            LanguageService.Get("dlg.achievements_msg"),
+            LanguageService.Get("dlg.achievements_title"),
+            MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (confirm != MessageBoxResult.Yes) return;
+
+        BtnUnlockAchievements.IsEnabled = false;
+        SetStatus(LanguageService.Get("status.achievements_running"));
+
+        var result = await Task.Run(() => SteamAchievementService.UnlockAll());
+
+        BtnUnlockAchievements.IsEnabled = true;
+
+        if (result.ok)
+        {
+            SetStatus(string.Format(LanguageService.Get("status.achievements_done"), result.unlocked, result.total));
+        }
+        else
+        {
+            MessageBox.Show(
+                result.error ?? "Unknown Steam error.",
+                LanguageService.Get("dlg.achievements_failed_title"),
+                MessageBoxButton.OK, MessageBoxImage.Error);
+            SetStatus(LanguageService.Get("status.achievements_failed"));
+        }
     }
 
     private int IncreaseSkillsIfNotMax(string baseField, string maxField, int count, double increment)
@@ -421,9 +682,27 @@ public partial class SaveEditorView : UserControl
 
     private void RefreshEditorValues()
     {
-        var values = _saveService.BuildEditableValues();
+        var values = _showAllFields
+            ? _saveService.BuildAllEditableValues()
+            : _saveService.BuildEditableValues();
         _allValues = new ObservableCollection<EditableValue>(values);
+
+        // In all-fields mode, the available categories depend on the actual JSON keys
+        // (different per save), so rebuild the dropdown options. Curated mode uses
+        // a fixed localized list, refreshed only via ApplyLanguage.
+        if (_showAllFields) RebuildCategoryFilter();
+
         ApplyFilter();
+
+        // Right pane shows a textual snapshot loaded on file selection — quick-action
+        // edits mutate the in-memory JToken but never re-render this text. Re-pull it
+        // here so the user sees their change reflected. Skip when the user is mid-edit
+        // in the raw JSON box, otherwise we'd silently discard their typing.
+        if (!_rawJsonEditedByUser && JsonFileCombo.SelectedItem is string fileName)
+        {
+            RawJsonEditor.Text = _saveService.GetRawJson(fileName) ?? string.Empty;
+            _rawJsonEditedByUser = false;
+        }
     }
 
     private void ValuesGrid_CellEditEnding(object sender, DataGridCellEditEndingEventArgs e)
@@ -474,8 +753,11 @@ public partial class SaveEditorView : UserControl
         if (!string.IsNullOrEmpty(_currentSlotPath))
         {
             await _saveService.LoadSaveSlot(_currentSlotPath);
-            var values = _saveService.BuildEditableValues();
+            var values = _showAllFields
+                ? _saveService.BuildAllEditableValues()
+                : _saveService.BuildEditableValues();
             _allValues = new ObservableCollection<EditableValue>(values);
+            if (_showAllFields) RebuildCategoryFilter();
             ApplyFilter();
 
             if (JsonFileCombo.SelectedItem is string fileName)

@@ -41,3 +41,8 @@ Desktop.ini
 
 ## Backup files
 *.bak
+
+## Steamworks redistributable — license restricts redistribution.
+## Users must copy steam_api64.dll from their own game install
+## (LongYinLiZhiZhuan_Data/Plugins/x86_64/steam_api64.dll) into the project root.
+steam_api64.dll

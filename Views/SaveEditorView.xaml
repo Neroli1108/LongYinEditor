@@ -71,49 +71,118 @@
         <!-- Quick Actions -->
         <Border Grid.Row="2" Background="{StaticResource SecondaryBrush}"
                 CornerRadius="6" Padding="12" Margin="0,0,0,8">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
+            <StackPanel>
                 <TextBlock x:Name="QuickActionsHeader" Text="Quick Actions"
                            Style="{StaticResource HeaderText}"/>
-                <WrapPanel Grid.Row="1">
-                    <Button x:Name="BtnMaxAttri" Content="Max Attri → 120"
-                            Style="{StaticResource SecondaryButton}"
-                            Click="MaxAttri120_Click" Margin="0,0,6,4"/>
-                    <Button x:Name="BtnAttriPlus" Content="Attributes +20"
-                            Style="{StaticResource SecondaryButton}"
-                            Click="AttriPlus20_Click" Margin="0,0,6,4"/>
-                    <Button x:Name="BtnCombatCap" Content="Combat Cap → 120"
-                            Style="{StaticResource SecondaryButton}"
-                            Click="MaxCombatCap120_Click" Margin="0,0,6,4"/>
-                    <Button x:Name="BtnLifeCap" Content="Life Cap → 120"
-                            Style="{StaticResource SecondaryButton}"
-                            Click="MaxLifeCap120_Click" Margin="0,0,6,4"/>
-                    <Button x:Name="BtnCombatPlus" Content="Combat Skills +20"
-                            Style="{StaticResource SecondaryButton}"
-                            Click="CombatSkillsPlus20_Click" Margin="0,0,6,4"/>
-                    <Button x:Name="BtnLifePlus" Content="Life Skills +20"
-                            Style="{StaticResource SecondaryButton}"
-                            Click="LifeSkillsPlus20_Click" Margin="0,0,6,4"/>
-                    <Button x:Name="BtnTalentPlus" Content="Talent +10"
-                            Style="{StaticResource SecondaryButton}"
-                            Click="TalentPlus10_Click" Margin="0,0,6,4"/>
-                    <Button x:Name="BtnExp10x" Content="EXP ×10"
-                            Style="{StaticResource SecondaryButton}"
-                            Click="AllExp10x_Click" Margin="0,0,6,4"/>
-                    <Button x:Name="BtnMoneyPlus" Content="Money +10000"
-                            Style="{StaticResource SecondaryButton}"
-                            Click="MoneyPlus10k_Click" Margin="0,0,6,4"/>
-                    <Button x:Name="BtnFavorPlus" Content="NPC Favor +10"
-                            Style="{StaticResource SecondaryButton}"
-                            Click="NpcFavorPlus10_Click" Margin="0,0,6,4"/>
-                    <Button x:Name="BtnFavorMax" Content="NPC Favor → Max"
-                            Style="{StaticResource SecondaryButton}"
-                            Click="NpcFavorMax_Click" Margin="0,0,6,4"/>
-                </WrapPanel>
-            </Grid>
+
+                <Expander x:Name="GroupStats" Header="Stats &amp; Combat" IsExpanded="True"
+                          Foreground="{StaticResource TextBrush}" Margin="0,2,0,2">
+                    <WrapPanel Margin="6,4,0,0">
+                        <Button x:Name="BtnMaxAttri" Content="Max Attri → 120"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="MaxAttri120_Click" Margin="0,0,6,4"/>
+                        <Button x:Name="BtnAttriPlus" Content="Attributes +20"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="AttriPlus20_Click" Margin="0,0,6,4"/>
+                        <Button x:Name="BtnCombatCap" Content="Combat Cap → 120"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="MaxCombatCap120_Click" Margin="0,0,6,4"/>
+                        <Button x:Name="BtnCombatPlus" Content="Combat Skills +20"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="CombatSkillsPlus20_Click" Margin="0,0,6,4"/>
+                        <Button x:Name="BtnLifeCap" Content="Life Cap → 120"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="MaxLifeCap120_Click" Margin="0,0,6,4"/>
+                        <Button x:Name="BtnLifePlus" Content="Life Skills +20"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="LifeSkillsPlus20_Click" Margin="0,0,6,4"/>
+                        <Button x:Name="BtnHealFull" Content="Heal Full"
+                                Style="{StaticResource ActionButton}"
+                                Click="HealFull_Click" Margin="0,0,6,4"/>
+                        <Button x:Name="BtnMaxPotentials" Content="Max Potentials"
+                                Style="{StaticResource ActionButton}"
+                                Click="MaxPotentials_Click" Margin="0,0,6,4"/>
+                    </WrapPanel>
+                </Expander>
+
+                <Expander x:Name="GroupExp" Header="Experience"
+                          Foreground="{StaticResource TextBrush}" Margin="0,2,0,2">
+                    <WrapPanel Margin="6,4,0,0">
+                        <Button x:Name="BtnExp10x" Content="EXP ×10"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="AllExp10x_Click" Margin="0,0,6,4"/>
+                        <Button x:Name="BtnBookExp5x" Content="BookExp ×5"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="BookExp5x_Click" Margin="0,0,6,4"/>
+                        <Button x:Name="BtnPracticeExpPlus" Content="PracticeExp +1000"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="PracticeExpPlus1k_Click" Margin="0,0,6,4"/>
+                        <Button x:Name="BtnFightExpPlus" Content="FightExp +1000"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="FightExpPlus1k_Click" Margin="0,0,6,4"/>
+                        <Button x:Name="BtnKungfuExpPlus" Content="Kungfu EXP +5000"
+                                Style="{StaticResource ActionButton}"
+                                Click="KungfuExpPlus_Click" Margin="0,0,6,4"/>
+                        <Button x:Name="BtnMaxKungfuLv" Content="Max Kungfu Lv"
+                                Style="{StaticResource ActionButton}"
+                                Click="MaxKungfuLevels_Click" Margin="0,0,6,4"/>
+                    </WrapPanel>
+                </Expander>
+
+                <Expander x:Name="GroupWealth" Header="Wealth &amp; Carry"
+                          Foreground="{StaticResource TextBrush}" Margin="0,2,0,2">
+                    <WrapPanel Margin="6,4,0,0">
+                        <Button x:Name="BtnMoneyPlus" Content="Money +10000"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="MoneyPlus10k_Click" Margin="0,0,6,4"/>
+                        <Button x:Name="BtnMoneyPlus100k" Content="Money +100k"
+                                Style="{StaticResource ActionButton}"
+                                Click="MoneyPlus100k_Click" Margin="0,0,6,4"/>
+                        <Button x:Name="BtnMaxWeightPlus" Content="MaxWeight +1000"
+                                Style="{StaticResource ActionButton}"
+                                Click="MaxWeightPlus_Click" Margin="0,0,6,4"/>
+                        <Button x:Name="BtnSectResMax" Content="Sect Resources Max"
+                                Style="{StaticResource ActionButton}"
+                                Click="SectResourcesMax_Click" Margin="0,0,6,4"/>
+                    </WrapPanel>
+                </Expander>
+
+                <Expander x:Name="GroupTalents" Header="Talents"
+                          Foreground="{StaticResource TextBrush}" Margin="0,2,0,2">
+                    <WrapPanel Margin="6,4,0,0">
+                        <Button x:Name="BtnTalentPlus" Content="Talent +10"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="TalentPlus10_Click" Margin="0,0,6,4"/>
+                        <Button x:Name="BtnTalentSlotPlus" Content="Talent Slot +1"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="TalentSlotPlus_Click" Margin="0,0,6,4"/>
+                        <Button x:Name="BtnTalentRemove" Content="Remove Talent"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="TalentRemove_Click" Margin="0,0,6,4"/>
+                        <Button x:Name="BtnTalentReset" Content="Reset Talents"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="TalentReset_Click" Margin="0,0,6,4"/>
+                    </WrapPanel>
+                </Expander>
+
+                <Expander x:Name="GroupSocial" Header="Social &amp; Steam"
+                          Foreground="{StaticResource TextBrush}" Margin="0,2,0,2">
+                    <WrapPanel Margin="6,4,0,0">
+                        <Button x:Name="BtnFavorPlus" Content="NPC Favor +10"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="NpcFavorPlus10_Click" Margin="0,0,6,4"/>
+                        <Button x:Name="BtnFavorMax" Content="NPC Favor → Max"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="NpcFavorMax_Click" Margin="0,0,6,4"/>
+                        <Button x:Name="BtnFamePlus" Content="Fame +1000"
+                                Style="{StaticResource ActionButton}"
+                                Click="FamePlus1k_Click" Margin="0,0,6,4"/>
+                        <Button x:Name="BtnUnlockAchievements" Content="Unlock Steam Achievements"
+                                Style="{StaticResource ActionButton}"
+                                Click="UnlockAchievements_Click" Margin="0,0,6,4"/>
+                    </WrapPanel>
+                </Expander>
+            </StackPanel>
         </Border>
 
         <!-- Editor Area - Two columns: structured editor + raw JSON -->
@@ -144,6 +213,7 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock x:Name="FilterLabel" Text="Filter:"
                                    VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -155,6 +225,12 @@
                         <ComboBox Grid.Column="3" x:Name="CategoryFilter"
                                   Width="140" Style="{StaticResource DarkComboBox}"
                                   SelectionChanged="CategoryFilter_SelectionChanged"/>
+                        <CheckBox Grid.Column="4" x:Name="ShowAllFieldsCheck"
+                                  Content="Show All Fields"
+                                  Foreground="{StaticResource TextBrush}"
+                                  VerticalAlignment="Center" Margin="10,0,0,0"
+                                  Checked="ShowAllFields_Toggle"
+                                  Unchecked="ShowAllFields_Toggle"/>
                     </Grid>
 
                     <!-- Values DataGrid -->

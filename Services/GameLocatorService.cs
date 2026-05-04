@@ -261,22 +261,44 @@ public static class GameLocatorService
 
         foreach (var dir in Directory.GetDirectories(saveDirectory))
         {
-            var name = Path.GetFileName(dir);
-            // Accept any subfolder that contains files
             var files = Directory.GetFiles(dir);
             if (files.Length == 0) continue;
 
-            var info = new DirectoryInfo(dir);
+            // Folder mtime is unreliable — Windows only updates it when files are added/removed,
+            // not when game overwrites existing save data. Use the newest data-file mtime instead.
+            // Skip .bak/.dat/.vdf so editor backups and metadata don't masquerade as the latest write.
+            DateTime lastMod;
+            try
+            {
+                lastMod = files
+                    .Where(f =>
+                    {
+                        var ext = Path.GetExtension(f).ToLowerInvariant();
+                        return ext != ".bak" && ext != ".dat" && ext != ".vdf";
+                    })
+                    .Select(File.GetLastWriteTime)
+                    .DefaultIfEmpty(new DirectoryInfo(dir).LastWriteTime)
+                    .Max();
+            }
+            catch
+            {
+                lastMod = new DirectoryInfo(dir).LastWriteTime;
+            }
+
             slots.Add(new SaveSlotInfo
             {
-                Name = info.Name,
+                Name = Path.GetFileName(dir),
                 FolderPath = dir,
-                LastModified = info.LastWriteTime,
+                LastModified = lastMod,
                 DataFiles = files.Select(Path.GetFileName).Where(f => f != null).ToList()!
             });
         }
 
-        return slots.OrderBy(s => s.Name).ToList();
+        var sorted = slots.OrderByDescending(s => s.LastModified).ToList();
+        if (sorted.Count > 0)
+            sorted[0].IsLatest = true;
+
+        return sorted;
     }
 
     /// <summary>

@@ -65,6 +65,61 @@ public class SaveFileService
     }
 
     /// <summary>
+    /// Walk every scalar leaf under PlayerHero ([0]) and emit one EditableValue per leaf.
+    /// Used by the "Show All Fields" toggle so users can edit anything in the hero,
+    /// not just curated quick-edit fields.
+    /// </summary>
+    public List<EditableValue> BuildAllEditableValues()
+    {
+        var values = new List<EditableValue>();
+        if (PlayerHero is not JObject playerObj) return values;
+
+        void Walk(JToken token, string path, string topCategory)
+        {
+            switch (token.Type)
+            {
+                case JTokenType.Object:
+                    foreach (var prop in ((JObject)token).Properties())
+                    {
+                        var newPath = $"{path}.{prop.Name}";
+                        var category = string.IsNullOrEmpty(topCategory) ? prop.Name : topCategory;
+                        Walk(prop.Value, newPath, category);
+                    }
+                    break;
+                case JTokenType.Array:
+                    var arr = (JArray)token;
+                    for (int i = 0; i < arr.Count; i++)
+                        Walk(arr[i], $"{path}[{i}]", topCategory);
+                    break;
+                case JTokenType.Integer:
+                case JTokenType.Float:
+                case JTokenType.String:
+                case JTokenType.Boolean:
+                    var strVal = token.Type == JTokenType.Float
+                        ? ((double)token).ToString("G")
+                        : token.ToString();
+                    values.Add(new EditableValue
+                    {
+                        Key = path,
+                        DisplayName = path,
+                        JsonPath = path,
+                        Category = string.IsNullOrEmpty(topCategory) ? "_root" : topCategory,
+                        OriginalValue = strVal,
+                        Value = strVal
+                    });
+                    break;
+            }
+        }
+
+        // Walk player object directly (skip the [0] wrapper since we know which hero we want).
+        foreach (var prop in playerObj.Properties())
+        {
+            Walk(prop.Value, $"[0].{prop.Name}", prop.Name);
+        }
+        return values;
+    }
+
+    /// <summary>
     /// Build the list of editable values for the player hero with proper labels.
     /// </summary>
     public List<EditableValue> BuildEditableValues()
@@ -479,6 +534,300 @@ public class SaveFileService
             changed++;
         }
         return changed;
+    }
+
+    /// <summary>
+    /// Multiply bookExp by <paramref name="multiplier"/> for all kungfu skills that have bookExp &gt; 0.
+    /// Skips skills already at cap (bookExp &gt;= maxPracticeExp).
+    /// </summary>
+    public int MultiplyBookExp(double multiplier)
+    {
+        if (HeroArray?.SelectToken("[0].kungfuSkills") is not JArray kungfuArr) return 0;
+
+        // Build skillID -> maxPracticeExp map
+        var capMap = new Dictionary<int, double>();
+        if (HeroArray?.SelectToken("[0].skillMaxPracticeExpData") is JArray practiceArr)
+        {
+            foreach (var p in practiceArr)
+            {
+                var sid = p["skillID"]?.Value<int>() ?? -1;
+                var mpe = p["maxPracticeExp"]?.Value<double>() ?? 0;
+                if (sid >= 0 && mpe > 0)
+                    capMap[sid] = mpe;
+            }
+        }
+
+        int changed = 0;
+        for (int i = 0; i < kungfuArr.Count; i++)
+        {
+            var skill = kungfuArr[i];
+            var bookExp = skill["bookExp"]?.Value<double>() ?? 0;
+            if (bookExp <= 0) continue;
+
+            var skillId = skill["skillID"]?.Value<int>() ?? -1;
+            if (capMap.TryGetValue(skillId, out var cap) && bookExp >= cap)
+                continue; // Already at cap
+
+            var newVal = bookExp * multiplier;
+            if (capMap.TryGetValue(skillId, out var maxExp) && maxExp > 0)
+                newVal = Math.Min(newVal, maxExp);
+
+            skill["bookExp"] = new JValue(newVal);
+            changed++;
+        }
+        return changed;
+    }
+
+    /// <summary>
+    /// Add <paramref name="increment"/> to maxPracticeExp for all skills in skillMaxPracticeExpData.
+    /// </summary>
+    public int IncreaseMaxPracticeExp(double increment)
+    {
+        if (HeroArray?.SelectToken("[0].skillMaxPracticeExpData") is not JArray practiceArr) return 0;
+
+        int changed = 0;
+        for (int i = 0; i < practiceArr.Count; i++)
+        {
+            var token = practiceArr[i]["maxPracticeExp"];
+            if (token == null) continue;
+            var cur = token.Value<double>();
+            practiceArr[i]["maxPracticeExp"] = new JValue(cur + increment);
+            changed++;
+        }
+        return changed;
+    }
+
+    /// <summary>
+    /// Add <paramref name="increment"/> to fightExp for all kungfu skills.
+    /// </summary>
+    public int IncreaseFightExp(double increment)
+    {
+        if (HeroArray?.SelectToken("[0].kungfuSkills") is not JArray kungfuArr) return 0;
+
+        int changed = 0;
+        for (int i = 0; i < kungfuArr.Count; i++)
+        {
+            var token = kungfuArr[i]["fightExp"];
+            if (token == null) continue;
+            var cur = token.Value<double>();
+            kungfuArr[i]["fightExp"] = new JValue(cur + increment);
+            changed++;
+        }
+        return changed;
+    }
+
+    /// <summary>
+    /// Add <paramref name="increment"/> to BOTH fightExp and bookExp for all kungfu skills.
+    /// bookExp is capped at the per-skill maxPracticeExp from skillMaxPracticeExpData.
+    /// Represents 武学经验 — the combined martial-arts experience pool.
+    /// </summary>
+    public int IncreaseAllKungfuExp(double increment)
+    {
+        if (HeroArray?.SelectToken("[0].kungfuSkills") is not JArray kungfuArr) return 0;
+
+        var capMap = new Dictionary<int, double>();
+        if (HeroArray?.SelectToken("[0].skillMaxPracticeExpData") is JArray practiceArr)
+        {
+            foreach (var p in practiceArr)
+            {
+                var sid = p["skillID"]?.Value<int>() ?? -1;
+                var mpe = p["maxPracticeExp"]?.Value<double>() ?? 0;
+                if (sid >= 0 && mpe > 0)
+                    capMap[sid] = mpe;
+            }
+        }
+
+        int changed = 0;
+        for (int i = 0; i < kungfuArr.Count; i++)
+        {
+            var skill = kungfuArr[i];
+            var skillId = skill["skillID"]?.Value<int>() ?? -1;
+            bool touched = false;
+
+            var fightToken = skill["fightExp"];
+            if (fightToken != null)
+            {
+                var cur = fightToken.Value<double>();
+                skill["fightExp"] = new JValue(cur + increment);
+                touched = true;
+            }
+
+            var bookToken = skill["bookExp"];
+            if (bookToken != null)
+            {
+                var cur = bookToken.Value<double>();
+                var newVal = cur + increment;
+                if (capMap.TryGetValue(skillId, out var cap) && cap > 0)
+                    newVal = Math.Min(newVal, cap);
+                skill["bookExp"] = new JValue(newVal);
+                touched = true;
+            }
+
+            if (touched) changed++;
+        }
+        return changed;
+    }
+
+    /// <summary>
+    /// Get current talent count and add more talent slots to heroTagData.
+    /// Uses tagID=0 as placeholder (user can edit in raw JSON).
+    /// Returns (oldCount, newCount).
+    /// </summary>
+    public (int oldCount, int newCount) AddTalentSlots(int slotsToAdd, int tagId)
+    {
+        if (HeroArray?.SelectToken("[0].heroTagData") is not JArray tagArr) return (0, 0);
+        int oldCount = tagArr.Count;
+        for (int i = 0; i < slotsToAdd; i++)
+        {
+            tagArr.Add(JObject.FromObject(new
+            {
+                tagID = tagId,
+                leftTime = -1.0,
+                sourceHero = (object?)null
+            }));
+        }
+        return (oldCount, tagArr.Count);
+    }
+
+    public int GetTalentCount()
+    {
+        return HeroArray?.SelectToken("[0].heroTagData") is JArray arr ? arr.Count : 0;
+    }
+
+    /// <summary>
+    /// Set hp/power/mana to their respective max and zero out external/internal/poison injuries.
+    /// Returns the number of fields successfully written.
+    /// </summary>
+    public int HealFull()
+    {
+        if (HeroArray?[0] is not JObject hero) return 0;
+
+        int written = 0;
+        var pairs = new (string cur, string max)[]
+        {
+            ("hp", "maxhp"),
+            ("power", "maxPower"),
+            ("mana", "maxMana"),
+        };
+        foreach (var (cur, max) in pairs)
+        {
+            var maxToken = hero[max];
+            if (maxToken == null) continue;
+            hero[cur] = maxToken.DeepClone();
+            written++;
+        }
+
+        foreach (var inj in new[] { "externalInjury", "internalInjury", "poisonInjury" })
+        {
+            if (hero[inj] == null) continue;
+            hero[inj] = 0;
+            written++;
+        }
+        return written;
+    }
+
+    /// <summary>
+    /// Set every learned kungfu's lv to <paramref name="level"/>. Returns count modified.
+    /// </summary>
+    public int SetAllKungfuLevels(int level)
+    {
+        if (HeroArray?.SelectToken("[0].kungfuSkills") is not JArray arr) return 0;
+        int changed = 0;
+        for (int i = 0; i < arr.Count; i++)
+        {
+            if (arr[i] is not JObject kf) continue;
+            if (kf["lv"] == null) continue;
+            kf["lv"] = level;
+            changed++;
+        }
+        return changed;
+    }
+
+    /// <summary>
+    /// Fill the player's sect resource store to its cap. Returns (filledCount, sectName).
+    /// Empty sectName means the player has no sect (belongForceID < 0).
+    /// </summary>
+    public (int filled, string sectName) MaxSectResources()
+    {
+        if (!_files.TryGetValue("Save", out var saveToken)) return (0, "");
+        var forceId = PlayerHero?["belongForceID"]?.Value<int>() ?? -1;
+        if (forceId < 0) return (0, "");
+
+        var force = saveToken.SelectToken($"Forces[{forceId}]");
+        if (force == null) return (0, "");
+        var name = force["forceName"]?.ToString() ?? "Sect";
+
+        if (force["resourceStore"] is not JArray store) return (0, name);
+        if (force["resourceStoreMax"] is not JArray max) return (0, name);
+
+        int filled = 0;
+        int n = Math.Min(store.Count, max.Count);
+        for (int i = 0; i < n; i++)
+        {
+            var maxVal = max[i].Value<double>();
+            var curVal = store[i].Value<double>();
+            if (curVal < maxVal)
+            {
+                store[i] = new JValue(maxVal);
+                filled++;
+            }
+        }
+        return (filled, name);
+    }
+
+    /// <summary>
+    /// Remove the first heroTagData entry whose tagID matches.
+    /// Refunds 1 talent point on success. Returns (removed, newCount, refundedTo).
+    /// </summary>
+    public (bool removed, int newCount, int refundedTo) RemoveTalentByTagId(int tagId)
+    {
+        if (HeroArray?.SelectToken("[0].heroTagData") is not JArray tagArr) return (false, 0, 0);
+        if (HeroArray?[0] is not JObject heroObj) return (false, tagArr.Count, 0);
+
+        for (int i = 0; i < tagArr.Count; i++)
+        {
+            var entryId = tagArr[i]["tagID"]?.Value<int>() ?? -1;
+            if (entryId != tagId) continue;
+
+            tagArr.RemoveAt(i);
+            var curPoint = heroObj["heroTagPoint"]?.Value<int>() ?? 0;
+            var newPoint = curPoint + 1;
+            heroObj["heroTagPoint"] = newPoint;
+            return (true, tagArr.Count, newPoint);
+        }
+        return (false, tagArr.Count, heroObj["heroTagPoint"]?.Value<int>() ?? 0);
+    }
+
+    /// <summary>
+    /// Remove every heroTagData entry that looks like a player-chosen talent
+    /// (leftTime == -1 AND sourceHero == null). Refunds 1 point per removal so
+    /// buffs/debuffs/innate traits with a duration or a source hero are preserved.
+    /// Returns (removedCount, refundedTo).
+    /// </summary>
+    public (int removed, int refundedTo) ResetChosenTalents()
+    {
+        if (HeroArray?.SelectToken("[0].heroTagData") is not JArray tagArr) return (0, 0);
+        if (HeroArray?[0] is not JObject heroObj) return (0, 0);
+
+        int removed = 0;
+        for (int i = tagArr.Count - 1; i >= 0; i--)
+        {
+            var entry = tagArr[i];
+            var leftTime = entry["leftTime"]?.Value<double>() ?? 0;
+            var sourceHero = entry["sourceHero"];
+            bool isChosen = leftTime == -1.0 && (sourceHero == null || sourceHero.Type == JTokenType.Null);
+
+            if (isChosen)
+            {
+                tagArr.RemoveAt(i);
+                removed++;
+            }
+        }
+
+        var curPoint = heroObj["heroTagPoint"]?.Value<int>() ?? 0;
+        var newPoint = curPoint + removed;
+        heroObj["heroTagPoint"] = newPoint;
+        return (removed, newPoint);
     }
 
     public List<string> GetLoadedFileNames() => _files.Keys.ToList();
